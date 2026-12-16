@@ -137,6 +137,10 @@ uv run python scripts/verify_corrected.py
 uv run python scripts/verify_release.py
 ```
 
+安裝選用 GPU 環境前，請先在專案根目錄執行 `python scripts/check_gpu_lock.py`。這支程式只透過 uv 連線查核 Windows 與 Linux 鎖檔，不安裝套件。任一平台有警示、查核失敗或鎖檔過期時，請暫緩安裝。指令不會攔截另行執行的安裝操作。
+
+預設環境用於核對公開成績，不安裝 Unsloth。原本的 `--extra local` 已改成獨立的 GPU 環境，以免舊版相依限制離線驗證。該環境仍有未解決的相依套件安全警示，暫不建議安裝。可在專案根目錄執行 `uv lock --project environments/local --check` 核對鎖檔。待警示處理後，安裝與執行分別使用 `uv sync --project environments/local --locked` 和 `uv run --project environments/local --locked python run.py --help`。
+
 `verify_corrected.py` 將自動校驗 2,000 筆隱私縮減公開列之雜湊鏈、重新計算 DocVQA 與 ChartQA 信賴區間，並嚴格核對所有宣稱與排行榜數值。
 
 **公開／私有證據邊界：** 公開封包只含 sample ID、分數、usage、cost、latency 與 error 狀態等純量欄位，**不含**題目、圖片、references、model answers、raw predictions 或 provider 原始回應；`data/samples/` 下僅公開整數索引。CORD-v2 的 references／predictions 刻意排除在外，其 F1 僅能做 **provenance 驗證**（雜湊與列數逐一比對），無法在公開範圍內獨立重算；可獨立重算的部分是 DocVQA／ChartQA 的均值與信賴區間。
