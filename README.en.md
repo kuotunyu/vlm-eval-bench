@@ -137,6 +137,10 @@ uv run python scripts/verify_corrected.py
 uv run python scripts/verify_release.py
 ```
 
+Before installing the optional GPU environment, run `python scripts/check_gpu_lock.py` from the repository root. It queries advisory data through uv for Windows and Linux without installing packages. Defer installation if either audit fails, the lock is stale or any findings remain. The check does not intercept separate installation commands.
+
+The default environment verifies public results without Unsloth. A separate GPU environment replaces `--extra local` so that legacy constraints do not limit offline verification. It still has unresolved dependency advisories. Defer installation until they are addressed. From the repository root, check the lock with `uv lock --project environments/local --check`. After remediation, use `uv sync --project environments/local --locked` and `uv run --project environments/local --locked python run.py --help`.
+
 `verify_corrected.py` verifies all SHA-256 chains across 2,000 privacy-reduced rows, independently recomputes DocVQA and ChartQA confidence intervals, and confirms leaderboard integrity.
 
 **Public/private evidence boundary:** The public pack carries only scalar fields — sample ID, score, usage, cost, latency, and error status. It excludes questions, images, references, model answers, raw predictions, and provider responses. Only integer indices are public under `data/samples/`. CORD-v2's references and predictions are intentionally excluded, so its F1 can only be **provenance-verified** (hash and row-count match against the archived pack) — not independently rescored in public. DocVQA and ChartQA means and confidence intervals are the part that is independently recomputable.
